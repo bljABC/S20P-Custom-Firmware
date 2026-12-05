@@ -42,13 +42,14 @@ set_symbol() {
 # Requested applications.
 for pkg in \
     luci-app-openclash luci-app-diskman luci-app-ttyd luci-app-samba4 \
-    samba4-server ttyd; do
+    luci-compat luci-lua-runtime samba4-server ttyd; do
     set_symbol "PACKAGE_${pkg}" y
 done
 
 # Runtime dependencies required by OpenClash and Diskman.
 for pkg in \
-    bash curl ruby ruby-yaml unzip xfs-mkfs; do
+    bash curl ruby ruby-yaml unzip xfs-mkfs ca-bundle ip-full \
+    kmod-inet-diag kmod-tun kmod-nft-tproxy dnsmasq-full; do
     set_symbol "PACKAGE_${pkg}" y
 done
 
