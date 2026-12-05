@@ -3,8 +3,9 @@ set -euo pipefail
 
 required=(
   luci-app-openclash luci-app-diskman luci-app-ttyd luci-app-samba4
-  samba4-server ttyd block-mount automount kmod-fs-ext4 kmod-fs-vfat
-  kmod-fs-exfat
+  luci-compat luci-lua-runtime samba4-server ttyd block-mount automount
+  kmod-fs-ext4 kmod-fs-vfat kmod-fs-exfat ca-bundle ip-full
+  kmod-inet-diag kmod-tun kmod-nft-tproxy dnsmasq-full
 )
 failed=0
 for pkg in "${required[@]}"; do
@@ -15,6 +16,16 @@ for pkg in "${required[@]}"; do
     failed=1
   fi
 done
+
+# OpenClash uses LuCI's legacy Lua controller on this LuCI release and the
+# firewall4/nftables datapath. Do not require legacy iptables TPROXY/ipset.
+if grep -Fqx '# CONFIG_PACKAGE_dnsmasq_full_nftset is not set' .config; then
+  echo "ERROR: dnsmasq nftset support is disabled"
+  failed=1
+elif ! grep -Fqx 'CONFIG_PACKAGE_dnsmasq_full_nftset=y' .config; then
+  echo "ERROR: dnsmasq_full_nftset was not selected"
+  failed=1
+fi
 
 # S20P identity and vendor-specific Wi-Fi / acceleration selections.
 for sym in \
