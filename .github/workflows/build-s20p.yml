@@ -70,20 +70,6 @@ jobs:
           echo "OPENCLASH_COMMIT=$(git -C package/custom/openclash-src rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "DISKMAN_COMMIT=$(git -C /tmp/luci-app-diskman-src rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      - name: Add OpenClash and Diskman source packages
-        run: |
-          cd openwrt
-          mkdir -p package/custom
-          git clone --depth 1 https://github.com/vernesong/OpenClash.git package/custom/openclash-src
-          test -f package/custom/openclash-src/luci-app-openclash/Makefile
-          ln -s openclash-src/luci-app-openclash package/custom/luci-app-openclash
-
-          git clone --depth 1 https://github.com/sbwml/luci-app-diskman.git /tmp/luci-app-diskman-src
-          test -f /tmp/luci-app-diskman-src/luci-app-diskman/Makefile
-          cp -a /tmp/luci-app-diskman-src/luci-app-diskman package/custom/luci-app-diskman
-          echo "OPENCLASH_COMMIT=$(git -C package/custom/openclash-src rev-parse HEAD)" >> "$GITHUB_ENV"
-          echo "DISKMAN_COMMIT=$(git -C /tmp/luci-app-diskman-src rev-parse HEAD)" >> "$GITHUB_ENV"
-
       - name: Update and install feeds
         run: |
           cd openwrt
