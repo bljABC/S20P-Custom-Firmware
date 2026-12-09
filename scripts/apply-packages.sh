@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -12,13 +11,13 @@ while IFS= read -r line; do
     if [[ "$line" =~ ^CONFIG_PACKAGE_(luci-app-[A-Za-z0-9_-]+|luci-theme-[A-Za-z0-9_-]+)=y$ ]]; then
         pkg="${BASH_REMATCH[1]}"
         case "$pkg" in
-            luci-app-firewall|luci-app-mtwifi-cfg|luci-app-turboacc-mtk|luci-app-uhttpd) ;;
+            luci-app-firewall|luci-app-mtwifi-cfg|luci-app-turboacc-mtk|luci-app-uhttpd|luci-app-dockerman) ;;
             *) printf '# CONFIG_PACKAGE_%s is not set\n' "$pkg" >> "$tmp"; continue ;;
         esac
     fi
 
     # Remove the old SMB implementation and explicitly unwanted add-ons.
-    if [[ "$line" =~ ^CONFIG_PACKAGE_(ksmbd[^=]*|autoksmbd|honk|cloudflared|dockerman|easytier|rtp2httpd|msmtp|msmtp-mta|mutt|acme-acmesh-dnsapi)=y$ ]]; then
+    if [[ "$line" =~ ^CONFIG_PACKAGE_(ksmbd[^=]*|autoksmbd|honk|cloudflared|easytier|rtp2httpd|msmtp|msmtp-mta|mutt|acme-acmesh-dnsapi)=y$ ]]; then
         printf '# CONFIG_PACKAGE_%s is not set\n' "${BASH_REMATCH[1]}" >> "$tmp"
         continue
     fi
@@ -42,7 +41,17 @@ set_symbol() {
 # Requested applications.
 for pkg in \
     luci-app-openclash luci-app-diskman luci-app-ttyd luci-app-samba4 \
-    luci-compat luci-lua-runtime samba4-server ttyd; do
+    luci-app-dockerman luci-compat luci-lua-runtime samba4-server ttyd; do
+    set_symbol "PACKAGE_${pkg}" y
+done
+
+# Docker Engine, CLI, container runtime and required LuCI management app.
+# dockerd's Makefile also pulls its hard runtime dependencies; keeping these
+# symbols explicit lets verify-packages.sh catch missing kernel support.
+for pkg in \
+    docker dockerd containerd runc \
+    iptables iptables-mod-extra ip6tables \
+    kmod-veth kmod-ipt-nat kmod-ipt-nat6 kmod-ipt-physdev kmod-nf-ipvs; do
     set_symbol "PACKAGE_${pkg}" y
 done
 
