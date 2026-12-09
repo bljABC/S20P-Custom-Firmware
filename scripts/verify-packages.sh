@@ -5,7 +5,7 @@ required=(
   luci-app-openclash luci-app-diskman luci-app-ttyd luci-app-samba4
   luci-compat luci-lua-runtime samba4-server ttyd block-mount automount
   docker dockerd containerd runc luci-app-dockerman
-  iptables iptables-mod-extra ip6tables
+  iptables-nft iptables-mod-extra ip6tables-nft
   kmod-veth kmod-ipt-nat kmod-ipt-nat6 kmod-ipt-physdev kmod-nf-ipvs
   kmod-fs-ext4 kmod-fs-vfat kmod-fs-exfat ca-bundle ip-full
   kmod-inet-diag kmod-tun kmod-nft-tproxy dnsmasq-full
