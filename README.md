@@ -12,6 +12,7 @@
 - Diskman
 - ttyd（含 LuCI 管理界面）
 - Samba4（含 LuCI 管理界面；不同时启用 ksmbd）
+- Docker Engine（dockerd、Docker CLI、containerd、runc）及 LuCI Docker 管理界面（luci-app-dockerman）
 - 挂载点和常见磁盘文件系统支持
 
 此外保留设备维护所需的基础管理界面：防火墙、MTK Wi-Fi 配置、MTK TurboACC 管理。
@@ -27,7 +28,15 @@
 - `kmod-warp` 和 `CONFIG_MTK_WARP_V2`
 - MTK Wi-Fi 与 TurboACC 管理界面
 
-如果这些项目被 Kconfig 自动取消，工作流会失败，不会把该配置标记为成功。
+如果这些项目被 Kconfig 自动取消，工作流会失败，不会把该配置标记为成功。Docker 部分额外检查 dockerd/containerd/runc、Docker 所需的 netfilter 模块，以及桥接网络必需的 `kmod-veth` 和 network namespace 配置。
+
+## Docker 使用与存储注意事项
+
+本版本将 Docker Engine、CLI、containerd/runc 和 Dockerman 管理界面编入固件。Docker 服务不会在首次启动时自动启用，也不会自动创建容器或下载镜像。
+
+**首次启用 Docker 前，先把 Docker 的数据目录放到已挂载的外置存储上**（例如 `/mnt/sdb/docker`），并确认该挂载在 Docker 服务启动前完成。不要把镜像层、容器可写层和 volume 长期放在路由器 overlay 根分区；镜像会持续占用空间。外置盘未挂载时不要启动 Docker，否则可能把数据写入根分区。S20P 当前磁盘空间和挂载状态需要在实机上再次确认。
+
+`luci-app-dockerman` 只是管理界面，Docker daemon 仍需在系统启动后按需配置和启用。建议先通过 SSH 检查 `docker version`、`docker info` 和 `ip link add test-veth-a type veth peer name test-veth-b`；最后一条测试成功后立即执行 `ip link del test-veth-a`。不要在现有路由器上直接删除或覆盖数据目录。
 
 ## 挂载点说明
 
@@ -54,4 +63,5 @@
 - Samba4 首次启动后仍需配置共享目录、账户和权限。不要把 SMB 或 ttyd 直接暴露到公网。
 - ttyd 是 Web 终端，只建议在可信 LAN 中使用。
 - 刷机前确认设备确实是 CLX S20P，备份现有配置。不要刷入其他机型固件。
-- 本工程尚未完成 GitHub Actions 实际编译，也未在真实 S20P 上验证启动、无线覆盖、吞吐量、HNAT/WARP 行为。**编译通过不等于实机验证通过。**
+- Docker 会增加固件体积和运行时内存/存储开销；S20P 约 2GB RAM，不代表适合同时运行大量容器。
+- 本工程尚未完成这次 Docker 版本的 GitHub Actions 实际编译，也未在真实 S20P 上验证 Docker bridge/veth、OpenClash、无线覆盖、吞吐量、HNAT/WARP 行为。**编译通过不等于实机验证通过。**
