@@ -50,7 +50,7 @@ done
 # symbols explicit lets verify-packages.sh catch missing kernel support.
 for pkg in \
     docker dockerd containerd runc \
-    iptables iptables-mod-extra ip6tables \
+    iptables-nft iptables-mod-extra ip6tables-nft \
     kmod-veth kmod-ipt-nat kmod-ipt-nat6 kmod-ipt-physdev kmod-nf-ipvs; do
     set_symbol "PACKAGE_${pkg}" y
 done
