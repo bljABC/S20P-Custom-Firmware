@@ -20,8 +20,6 @@ for pkg in "${required[@]}"; do
   fi
 done
 
-# OpenClash uses LuCI's legacy Lua controller on this LuCI release and the
-# firewall4/nftables datapath. Do not require legacy iptables TPROXY/ipset.
 if grep -Fqx '# CONFIG_PACKAGE_dnsmasq_full_nftset is not set' .config; then
   echo "ERROR: dnsmasq nftset support is disabled"
   failed=1
@@ -30,7 +28,6 @@ elif ! grep -Fqx 'CONFIG_PACKAGE_dnsmasq_full_nftset=y' .config; then
   failed=1
 fi
 
-# S20P identity and vendor-specific Wi-Fi / acceleration selections.
 for sym in \
   CONFIG_TARGET_mediatek=y \
   CONFIG_TARGET_mediatek_filogic=y \
@@ -52,19 +49,31 @@ for sym in \
   fi
 done
 
-# Docker's default bridge networking requires veth; fail the build if Kconfig
-# silently drops it or any daemon dependency after make defconfig.
 if ! grep -Fqx 'CONFIG_PACKAGE_kmod-veth=y' .config; then
   echo 'ERROR: Docker bridge networking requires kmod-veth; it is not enabled'
   failed=1
 fi
 
-# Confirm legacy SMB implementation is not selected.
 for pkg in luci-app-ksmbd ksmbd-hotplug ksmbd-avahi-service kmod-fs-ksmbd; do
   if grep -Fqx "CONFIG_PACKAGE_${pkg}=y" .config; then
     echo "ERROR: conflicting legacy SMB package selected: ${pkg}"
     failed=1
   fi
 done
+
+# Ensure the firmware overlay configures Docker storage on the local ext4 disk
+# and that dockerd is guarded against starting without that disk mounted.
+if ! grep -Fq "option data_root '/mnt/sdb/docker'" files/etc/config/dockerd; then
+  echo 'ERROR: Docker data-root overlay is missing or incorrect'
+  failed=1
+fi
+if ! grep -Fq 'docker-storage-prepare' feeds/packages/utils/dockerd/files/dockerd.init; then
+  echo 'ERROR: dockerd mount guard was not applied'
+  failed=1
+fi
+if ! grep -Fq 'containerd' files/usr/sbin/docker-storage-prepare; then
+  echo 'ERROR: containerd external storage preparation is missing'
+  failed=1
+fi
 
 exit "$failed"
