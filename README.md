@@ -10,6 +10,7 @@
 
 - OpenClash
 - Diskman
+- AutoReboot（LuCI 定时自动重启管理）
 - ttyd（含 LuCI 管理界面）
 - Samba4（含 LuCI 管理界面；不同时启用 ksmbd）
 - 挂载点和常见磁盘文件系统支持
