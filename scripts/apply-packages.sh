@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -12,7 +11,7 @@ while IFS= read -r line; do
     if [[ "$line" =~ ^CONFIG_PACKAGE_(luci-app-[A-Za-z0-9_-]+|luci-theme-[A-Za-z0-9_-]+)=y$ ]]; then
         pkg="${BASH_REMATCH[1]}"
         case "$pkg" in
-            luci-app-firewall|luci-app-mtwifi-cfg|luci-app-turboacc-mtk|luci-app-uhttpd) ;;
+            luci-app-firewall|luci-app-mtwifi-cfg|luci-app-turboacc-mtk|luci-app-uhttpd|luci-app-autoreboot) ;;
             *) printf '# CONFIG_PACKAGE_%s is not set\n' "$pkg" >> "$tmp"; continue ;;
         esac
     fi
@@ -42,7 +41,7 @@ set_symbol() {
 # Requested applications.
 for pkg in \
     luci-app-openclash luci-app-diskman luci-app-ttyd luci-app-samba4 \
-    luci-compat luci-lua-runtime samba4-server ttyd; do
+    luci-app-autoreboot luci-compat luci-lua-runtime samba4-server ttyd; do
     set_symbol "PACKAGE_${pkg}" y
 done
 
