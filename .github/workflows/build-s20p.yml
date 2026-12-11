@@ -85,9 +85,11 @@ jobs:
             btrfs-progs curl dosfstools exfatprogs libev libgpiod libusb-compat \
             lm-sensors lua-cjson net-snmp parted ruby smartmontools unzip wsdd2 xfsprogs
 
-          # Install the LuCI collection/runtime and the two requested apps.
+          # Install the LuCI collection/runtime and selected applications.
+          # luci-app-autoreboot is provided by the ImmortalWrt 25.12 LuCI feed.
           ./scripts/feeds install -p luci \
-            luci luci-lua-runtime luci-compat luci-app-ttyd luci-app-samba4
+            luci luci-lua-runtime luci-compat luci-app-ttyd luci-app-samba4 \
+            luci-app-autoreboot
 
       - name: Apply requested package selection
         run: |
