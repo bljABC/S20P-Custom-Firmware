@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# Keep the LuCI schedule editable while ensuring the default is active.
+uci -q get autoreboot.weekly >/dev/null 2>&1 || uci set autoreboot.weekly='schedule'
+uci set autoreboot.weekly.enabled='1'
+uci set autoreboot.weekly.week='1'
+uci set autoreboot.weekly.hour='23'
+uci set autoreboot.weekly.minute='55'
+uci set autoreboot.weekly.month='*'
+uci set autoreboot.weekly.day='*'
+uci commit autoreboot
+
+# The init script will generate the cron entry during normal service startup.
+[ -x /etc/init.d/autoreboot ] && /etc/init.d/autoreboot enable
+
+exit 0
