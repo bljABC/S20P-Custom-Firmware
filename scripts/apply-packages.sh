@@ -11,7 +11,7 @@ while IFS= read -r line; do
     if [[ "$line" =~ ^CONFIG_PACKAGE_(luci-app-[A-Za-z0-9_-]+|luci-theme-[A-Za-z0-9_-]+)=y$ ]]; then
         pkg="${BASH_REMATCH[1]}"
         case "$pkg" in
-            luci-app-firewall|luci-app-mtwifi-cfg|luci-app-turboacc-mtk|luci-app-uhttpd|luci-app-autoreboot) ;;
+            luci-app-firewall|luci-app-mtwifi-cfg|luci-app-turboacc-mtk|luci-app-uhttpd|luci-app-autoreboot|luci-app-dockerman) ;;
             *) printf '# CONFIG_PACKAGE_%s is not set\n' "$pkg" >> "$tmp"; continue ;;
         esac
     fi
@@ -44,6 +44,17 @@ for pkg in \
     luci-app-autoreboot luci-compat luci-lua-runtime samba4-server ttyd; do
     set_symbol "PACKAGE_${pkg}" y
 done
+
+# Docker Engine, CLI, container runtime, Dockerman UI and bridge networking.
+for pkg in \
+    docker dockerd containerd runc luci-app-dockerman \
+    iptables-nft iptables-mod-extra ip6tables-nft \
+    kmod-veth kmod-ipt-nat kmod-ipt-nat6 kmod-ipt-physdev kmod-nf-ipvs; do
+    set_symbol "PACKAGE_${pkg}" y
+done
+
+# Docker bridge networking requires kernel network namespace support.
+set_symbol 'KERNEL_NET_NS' y
 
 # Runtime dependencies required by OpenClash and Diskman.
 for pkg in \
