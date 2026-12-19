@@ -98,6 +98,12 @@ jobs:
           cd openwrt
           bash "$GITHUB_WORKSPACE/scripts/configure-docker-storage.sh" "$PWD"
 
+      - name: Install weekly reboot defaults
+        run: |
+          mkdir -p openwrt/files/etc/config openwrt/files/etc/uci-defaults
+          install -m 0644 "$GITHUB_WORKSPACE/files/etc/config/autoreboot" openwrt/files/etc/config/autoreboot
+          install -m 0755 "$GITHUB_WORKSPACE/files/etc/uci-defaults/99-enable-weekly-autoreboot" openwrt/files/etc/uci-defaults/99-enable-weekly-autoreboot
+
       - name: Apply requested package selection
         run: |
           cd openwrt
