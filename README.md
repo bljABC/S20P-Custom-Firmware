@@ -36,6 +36,26 @@
 通常位于 **系统 → 挂载点**。Diskman 另提供磁盘/分区管理功能。
 本工程不假定一定存在独立的 `luci-app-mount` 包；不会因该包不存在而伪造安装成功。
 
+## Docker 支持
+
+固件集成 Docker Engine、containerd、runc 和 LuCI Dockerman，并启用 Docker bridge 网络所需的
+network namespace、veth 与 NAT 内核模块。
+
+Docker 数据目录固定为 `/mnt/sdb/docker`。首次启动 Docker 前，启动保护脚本会检查
+`/mnt/sdb` 是否以可写 ext4 挂载；未挂载、只读或文件系统类型不符时拒绝启动，避免 Docker
+数据意外写入路由器 overlay。请先在 **系统 → 挂载点** 将目标磁盘配置为 ext4 并确保开机自动挂载。
+`/mnt/sdb` 还会保留独立的 `samba` 和 `appdata` 目录。若设备已有非空
+`/var/lib/containerd`，脚本会停止并要求手动迁移，不会覆盖现有数据。
+
+Docker bridge/veth、OpenClash 透明代理、防火墙规则及 Samba 共存仍需在真实 S20P 上验证；
+Actions 编译成功不代表容器网络已通过实机测试。
+
+## 定时重启
+
+预装的 `luci-app-autoreboot` 默认配置为**每周一 23:55 重启整台路由器**，并在首次启动时启用
+对应服务。可在 LuCI **系统 → 定时重启** 页面修改或删除计划。设备需要保持正确的系统时间和
+时区；定时任务由系统 cron 执行。
+
 ## 如何上传并编译
 
 1. 解压本工程 ZIP。
@@ -55,4 +75,4 @@
 - Samba4 首次启动后仍需配置共享目录、账户和权限。不要把 SMB 或 ttyd 直接暴露到公网。
 - ttyd 是 Web 终端，只建议在可信 LAN 中使用。
 - 刷机前确认设备确实是 CLX S20P，备份现有配置。不要刷入其他机型固件。
-- 本工程尚未完成 GitHub Actions 实际编译，也未在真实 S20P 上验证启动、无线覆盖、吞吐量、HNAT/WARP 行为。**编译通过不等于实机验证通过。**
+- Run #35 的基线固件已通过 GitHub Actions 编译；本分支新增 Docker 与定时重启后的构建结果需以本分支 Actions 为准。尚未在真实 S20P 上验证 Docker bridge/veth、OpenClash 透明代理共存、冷启动和无线吞吐量。**编译通过不等于实机验证通过。**

@@ -1,0 +1,7 @@
+config schedule 'weekly'
+        option enabled '1'
+        option week '1'
+        option hour '23'
+        option minute '55'
+        option month '*'
+        option day '*'

@@ -3,7 +3,10 @@ set -euo pipefail
 
 required=(
   luci-app-openclash luci-app-diskman luci-app-ttyd luci-app-samba4
-  luci-app-autoreboot
+  luci-app-autoreboot luci-app-dockerman
+  docker dockerd containerd runc
+  iptables-nft iptables-mod-extra ip6tables-nft
+  kmod-veth kmod-ipt-nat kmod-ipt-nat6 kmod-ipt-physdev kmod-nf-ipvs
   luci-compat luci-lua-runtime samba4-server ttyd block-mount automount
   kmod-fs-ext4 kmod-fs-vfat kmod-fs-exfat ca-bundle ip-full
   kmod-inet-diag kmod-tun kmod-nft-tproxy dnsmasq-full
@@ -49,6 +52,12 @@ for sym in \
   fi
 done
 
+# Docker bridge networking needs kernel network namespaces and veth.
+if ! grep -Fqx 'CONFIG_KERNEL_NET_NS=y' .config; then
+  echo "ERROR: CONFIG_KERNEL_NET_NS is required for Docker networking"
+  failed=1
+fi
+
 # Confirm legacy SMB implementation is not selected.
 for pkg in luci-app-ksmbd ksmbd-hotplug ksmbd-avahi-service kmod-fs-ksmbd; do
   if grep -Fqx "CONFIG_PACKAGE_${pkg}=y" .config; then
@@ -56,5 +65,19 @@ for pkg in luci-app-ksmbd ksmbd-hotplug ksmbd-avahi-service kmod-fs-ksmbd; do
     failed=1
   fi
 done
+
+# Verify Docker's persistent external-storage overlay and fail-closed guard.
+if ! grep -Fq "option data_root '/mnt/sdb/docker'" files/etc/config/dockerd; then
+  echo "ERROR: Docker data-root overlay is missing or incorrect"
+  failed=1
+fi
+if ! grep -Fq 'docker-storage-prepare' feeds/packages/utils/dockerd/files/dockerd.init; then
+  echo "ERROR: dockerd mount guard was not applied"
+  failed=1
+fi
+if ! grep -Fq 'containerd' files/usr/sbin/docker-storage-prepare; then
+  echo "ERROR: containerd external storage preparation is missing"
+  failed=1
+fi
 
 exit "$failed"
