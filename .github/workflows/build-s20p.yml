@@ -2,6 +2,14 @@ name: Build CLX S20P
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-s20p.yml'
+      - 'scripts/**'
+      - 'files/**'
+      - 'README.md'
   push:
     paths:
       - '.github/workflows/build-s20p.yml'
@@ -23,6 +31,11 @@ jobs:
     steps:
       - name: Checkout build scripts
         uses: actions/checkout@v4
+
+      - name: Validate repository scripts
+        run: |
+          bash -n scripts/apply-packages.sh scripts/verify-packages.sh scripts/configure-docker-storage.sh
+          sh -n scripts/docker-storage-prepare.sh files/etc/uci-defaults/99-enable-weekly-autoreboot
 
       - name: Install build dependencies
         run: |
