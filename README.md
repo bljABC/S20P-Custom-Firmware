@@ -36,6 +36,26 @@
 通常位于 **系统 → 挂载点**。Diskman 另提供磁盘/分区管理功能。
 本工程不假定一定存在独立的 `luci-app-mount` 包；不会因该包不存在而伪造安装成功。
 
+## Docker 支持
+
+固件集成 Docker Engine、containerd、runc 和 LuCI Dockerman，并启用 Docker bridge 网络所需的
+network namespace、veth 与 NAT 内核模块。
+
+Docker 数据目录固定为 `/mnt/sdb/docker`。首次启动 Docker 前，启动保护脚本会检查
+`/mnt/sdb` 是否以可写 ext4 挂载；未挂载、只读或文件系统类型不符时拒绝启动，避免 Docker
+数据意外写入路由器 overlay。请先在 **系统 → 挂载点** 将目标磁盘配置为 ext4 并确保开机自动挂载。
+`/mnt/sdb` 还会保留独立的 `samba` 和 `appdata` 目录。若设备已有非空
+`/var/lib/containerd`，脚本会停止并要求手动迁移，不会覆盖现有数据。
+
+Docker bridge/veth、OpenClash 透明代理、防火墙规则及 Samba 共存仍需在真实 S20P 上验证；
+Actions 编译成功不代表容器网络已通过实机测试。
+
+## 定时重启
+
+预装的 `luci-app-autoreboot` 默认配置为**每周一 23:55 重启整台路由器**，并在首次启动时启用
+对应服务。可在 LuCI **系统 → 定时重启** 页面修改或删除计划。设备需要保持正确的系统时间和
+时区；定时任务由系统 cron 执行。
+
 ## 如何上传并编译
 
 1. 解压本工程 ZIP。
