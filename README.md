@@ -75,4 +75,4 @@ Actions 编译成功不代表容器网络已通过实机测试。
 - Samba4 首次启动后仍需配置共享目录、账户和权限。不要把 SMB 或 ttyd 直接暴露到公网。
 - ttyd 是 Web 终端，只建议在可信 LAN 中使用。
 - 刷机前确认设备确实是 CLX S20P，备份现有配置。不要刷入其他机型固件。
-- 本工程尚未完成 GitHub Actions 实际编译，也未在真实 S20P 上验证启动、无线覆盖、吞吐量、HNAT/WARP 行为。**编译通过不等于实机验证通过。**
+- Run #35 的基线固件已通过 GitHub Actions 编译；本分支新增 Docker 与定时重启后的构建结果需以本分支 Actions 为准。尚未在真实 S20P 上验证 Docker bridge/veth、OpenClash 透明代理共存、冷启动和无线吞吐量。**编译通过不等于实机验证通过。**
